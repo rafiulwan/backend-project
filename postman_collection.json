@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "Backend Project",
+    "_postman_id": "b1c6f6a8-0000-0000-0000-000000000000",
+    "description": "Collection for register/login and laporan endpoints. Import this into Postman or Insomnia. Run Login first to capture token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health (GET /)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/", "host": ["{{base_url}}"], "path": ["/"] }
+      }
+    },
+    {
+      "name": "GET /lapor (instruksi)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/lapor", "host": ["{{base_url}}"], "path": ["lapor"] }
+      }
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"alice\",\"password\":\"pass123\"}" },
+        "url": { "raw": "{{base_url}}/register", "host": ["{{base_url}}"], "path": ["register"] }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"alice\",\"password\":\"pass123\"}" },
+        "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Save token to environment (preferred) or collection variable as fallback",
+              "try {",
+              "  var json = pm.response.json();",
+              "  if (json.token) {",
+              "    if (pm.environment) { pm.environment.set('token', json.token); }",
+              "    pm.collectionVariables.set('token', json.token);",
+              "    pm.test('Token saved', function() { pm.expect(json.token).to.exist; });",
+              "  } else {",
+              "    pm.test('No token in response', function() { pm.expect(json.token).to.exist; });",
+              "  }",
+              "} catch(e) {",
+              "  console.log('Login test script error', e);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Post Lapor (protected)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+        "body": { "mode": "raw", "raw": "{\"nama\":\"Alice\",\"isi\":\"Contoh laporan\"}" },
+        "url": { "raw": "{{base_url}}/lapor", "host": ["{{base_url}}"], "path": ["lapor"] }
+      }
+    },
+    {
+      "name": "Get Laporan (protected)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/laporan", "host": ["{{base_url}}"], "path": ["laporan"] }
+      }
+    }
+  ]
+}
